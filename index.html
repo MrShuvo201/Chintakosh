@@ -1530,17 +1530,14 @@ label[for^="hg"],select[id^="hg"]{display:none!important}
  if(!(S.in&&S.phone))lUI();else{draw();render()}
 })();
 </script>
-<style>.exf #bqadd{display:none}</style>
 <script>
-/* ---------- অতিরিক্ত প্রশ্ন: যেগুলো কোনো বিষয় ফোল্ডারে পড়েনি ---------- */
+/* ---------- কোনো ফোল্ডারে না পড়া প্রশ্ন নার্সিং বিষয়ে যায় ---------- */
 (function(){
  var base=folderList;
- FOLDERS.push({k:"extra",n:"অতিরিক্ত প্রশ্ন",i:"🗂️",s:[]});
  folderList=function(k){
-  if(k!=="extra")return base(k);
-  var used=new Set();FOLDERS.forEach(function(f){if(f.k!=="extra")base(f.k).forEach(function(q){used.add(q)})});
-  return ALL.filter(function(q){return !q.dead&&!used.has(q)})};
- var pf=pFolder;pFolder=function(){document.body.classList.toggle("exf",FOLDER==="extra");return pf()};
+  if(k!=="nursing")return base(k);
+  var used=new Set();FOLDERS.forEach(function(f){base(f.k).forEach(function(q){used.add(q)})});
+  return base(k).concat(ALL.filter(function(q){return !q.dead&&!used.has(q)}))};
  if(S.in&&S.phone)render();
 })();
 </script>
