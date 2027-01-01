@@ -1615,5 +1615,76 @@ applyEd();if(S.in)render();
  if(S.in&&S.phone)render();
 })();
 </script>
+<script>
+/* ---------- প্রশ্ন ব্যাংক লক: মডেল টেস্ট ফ্রি, বিষয় ফোল্ডার কোড দিয়ে খোলে ---------- */
+(function(){
+ var SEC="db19a64da194254b4d0953614e91ea8b",PINH="3fe3d53e9a8724582a4c516cddb18e1f1d2eff3f32c68c5fe74ebde2adfe7793",OWNER="01869674201",opened="";
+ var te=new TextEncoder();
+ function hex(b){return [].map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,"0")}).join("")}
+ async function codeFor(id){var h=hex(await crypto.subtle.digest("SHA-256",te.encode(SEC+"|"+id)));return String(parseInt(h.slice(0,12),16)%100000000).padStart(8,"0")}
+ function owner(){return isAdm()&&store("nh_pin")===PINH}
+ function open_(){return owner()||(!!S.phone&&opened===S.phone)}
+ var checked="";
+ function check(){var id=S.phone;if(!id||checked===id)return;checked=id;codeFor(id).then(function(c){if(store("nh_unl_"+id)===c){opened=id;render()}})}
+ function msg(){return "চিন্তাকোষ আনলক কোড চাই। আমার অ্যাকাউন্ট: "+S.phone+(S.name?" ("+S.name+")":"")}
+ function lockPage(){return '<div class="card" style="text-align:center;padding:24px 16px;margin-top:12px"><div style="font-size:48px">🔒</div><h2 style="margin:6px 0">প্রশ্ন ব্যাংক লক করা</h2><p class="mute">খুলতে আপনার অ্যাকাউন্টের কোড লাগবে।<br><b>'+esc(S.phone||"")+'</b></p>'+
+  '<button class="btn p w" id="lkwa">হোয়াটসঅ্যাপে কোড চান</button><button class="btn o w" id="lksms" style="margin-top:10px">SMS-এ কোড চান</button>'+
+  '<input class="in" id="lkc" inputmode="numeric" placeholder="৮ সংখ্যার কোড" style="margin-top:16px;text-align:center"><button class="btn p w" id="lkgo" style="margin-top:8px">খুলুন</button></div>'}
+ var pf=pFolder;pFolder=function(){check();return open_()?pf():lockPage()};
+ var bg=begin;begin=function(){check();if(["mt","wr","my"].indexOf(src)>-1||open_())return bg.apply(this,arguments);quizOn=false;FOLDER="nursing";go("folder");window.scrollTo(0,0)};
+ var pn=panel;panel=function(){pn();$("ar").insertAdjacentHTML("afterend",'<button class="btn p w" id="lkadm" style="margin-top:8px">🔑 আনলক কোড বানান</button>')};
+ async function pinOk(){if(store("nh_pin")===PINH)return true;var t=prompt("অ্যাডমিন কোড দিন");if(!t)return false;var k=await crypto.subtle.importKey("raw",te.encode(t.trim()),"PBKDF2",false,["deriveBits"]),h=hex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:te.encode("ck-admin"),iterations:200000},k,256));if(h!==PINH){toast("কোড মেলেনি");return false}store("nh_pin",h);return true}
+ document.addEventListener("click",async function(e){var b=e.target.closest("button");if(!b)return;
+  if(b.id==="lkwa")location.href="https://wa.me/88"+OWNER+"?text="+encodeURIComponent(msg());
+  if(b.id==="lksms")location.href="sms:"+OWNER+"?body="+encodeURIComponent(msg());
+  if(b.id==="lkgo"){var v=$("lkc").value.replace(/[০-৯]/g,function(d){return "০১২৩৪৫৬৭৮৯".indexOf(d)}).replace(/\D/g,""),id=S.phone;if(v===await codeFor(id)){store("nh_unl_"+id,v);opened=id;toast("খুলে গেছে");render()}else toast("কোড মেলেনি")}
+  if(b.id==="lkadm"&&isAdm()&&await pinOk())sheet('<h2 style="margin-top:0">আনলক কোড</h2><label for="lkid">ব্যবহারকারীর ফোন নম্বর বা ই-মেইল</label><input class="in" id="lkid"><button class="btn p w" id="lkmk" style="margin-top:10px">কোড বানান</button><div id="lkout" style="text-align:center;margin-top:12px"></div>'+ab("panel","পেছনে"));
+  if(b.id==="lkmk"&&owner()){var u=exId($("lkid").value);if(!u){toast("সঠিক নম্বর বা ই-মেইল দিন");return}var c=await codeFor(u),t="আপনার চিন্তাকোষ আনলক কোড: "+c;
+   $("lkout").innerHTML='<div style="font-size:30px;font-weight:700;letter-spacing:3px">'+c+'</div><a class="btn p w" style="display:block;margin-top:10px;text-decoration:none" target="_blank" rel="noopener" href="'+(u.indexOf("@")>-1?"mailto:"+encodeURIComponent(u)+"?body="+encodeURIComponent(t):"https://wa.me/88"+u+"?text="+encodeURIComponent(t))+'">কোড পাঠান</a>'}
+ });
+ window.ckCode=codeFor;
+ check();if(S.in&&S.phone)render();
+})();
+</script>
+<script>
+/* ---------- Supabase: স্টুডেন্টদের তথ্য অনলাইনে সেভ ---------- */
+(function(){
+ var URL_="https://oxzionltffwcbusnypbv.supabase.co",KEY="sb_publishable_4o7xVSmM7fDdfacezQktGA_WTC7rZWl";
+ function rpc(fn,body){var c=new AbortController(),t=setTimeout(function(){c.abort()},8000);
+  return fetch(URL_+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body),signal:c.signal}).then(function(r){clearTimeout(t);if(!r.ok)throw new Error(r.status);return r.json()})}
+ function accs(){try{return JSON.parse(store("nh_acc")||"{}")}catch(e){return {}}}
+ function slim(){return JSON.parse(JSON.stringify(S,function(k,v){return typeof v==="string"&&v.length>4000?undefined:v}))}
+ var last="",warned=false,busy=false,timer=0;
+ async function sync(){
+  var id=S.phone,a=id&&accs()[id];if(!S.in||!a||busy)return;
+  var d=slim(),sig=id+JSON.stringify(d);if(sig===last)return;
+  busy=true;
+  try{var ok=await rpc("ck_sync",{p_id:id,p_hash:a.h,p_name:S.name||a.n||"",p_code:window.ckCode?await ckCode(id):"",p_score:+S.score||0,p_exams:(S.hist||[]).length,p_minutes:Math.floor((S.sec||0)/60),p_data:d});
+   if(ok)last=sig;else if(!warned){warned=true;toast("অনলাইনে সেভ হয়নি: পাসওয়ার্ড মেলেনি")}}catch(e){}
+  busy=false}
+ function later(){clearTimeout(timer);timer=setTimeout(sync,4000)}
+ var sv=save;save=function(){sv();later()};
+ document.addEventListener("visibilitychange",function(){if(document.hidden)sync()});
+ window.addEventListener("online",later);
+ /* অন্য ফোন থেকে লগইন */
+ var prev=$("lgo").onclick;
+ $("lgo").onclick=async function(){
+  var self=this,args=arguments,id=exId($("lp").value),pw=$("lw").value;
+  if(lStep!==2||!id||pw.length<6||accs()[id]){var r0=await prev.apply(self,args);later();return r0}
+  if(self.disabled)return;self.disabled=true;
+  var h=[].map.call(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(id+":"+pw))),function(x){return x.toString(16).padStart(2,"0")}).join(""),got=null;
+  try{got=await rpc("ck_get",{p_id:id,p_hash:h})}catch(e){}
+  self.disabled=false;
+  if(got&&got.exists&&!got.ok){toast("এই অ্যাকাউন্ট আগে থেকেই আছে, পাসওয়ার্ড মেলেনি");return}
+  if(got&&got.ok){var a=accs();a[id]={n:got.name||"",h:h};store("nh_acc",JSON.stringify(a));reg=false}
+  await prev.apply(self,args);
+  if(got&&got.ok&&got.data&&S.in&&S.phone===id){
+   if(!S.sec&&!S.score&&!(S.hist||[]).length)Object.assign(S,got.data,{in:1,phone:id,name:got.name||S.name});
+   save();setId().then(function(){admLoad();applyEd();render()})}
+  later()};
+ var n=document.createElement("p");n.className="mute";n.style.cssText="text-align:center;font-size:12px;margin:8px 0 0";n.textContent="আপনার নাম, নম্বর বা ই-মেইল ও অগ্রগতি চিন্তাকোষে সংরক্ষিত হয়।";$("login").appendChild(n);
+ later();
+})();
+</script>
 </body>
 </html>
