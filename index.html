@@ -393,7 +393,7 @@ function histRows(a){return a.map(function(x){return '<div class="hist"><span><s
 function pExams(){
  var tb='<div class="tabs"><button class="tab'+(etab==="all"?' on':'')+'" data-et="all">সব পরীক্ষা</button><button class="tab'+(etab==="res"?' on':'')+'" data-et="res">আমার ফলাফল</button></div>';
  if(etab==="res")return head("পরীক্ষা")+tb+(S.hist.length?histRows(S.hist.slice().reverse().slice(0,30)):'<p class="mute">এখনো কোনো পরীক্ষা দেননি।</p>');
- return head("পরীক্ষা")+'<p class="mute" style="margin:0 0 10px">লাইসেন্সিং পরীক্ষার প্রস্তুতির মডেল টেস্ট। প্রতিটি মডেল টেস্টে ১০০টি প্রশ্ন</p>'+tb+MT.map(function(m,mi){return [m,mi]}).filter(function(x){return shows(x[0],"free")}).map(function(x,pos){var m=x[0],mi=x[1],s=st(m[3]);return '<button class="mt" style="--c:'+m[4]+'" data-mt="'+mi+'"><span class="n">'+bn(pos+1)+'</span><span><strong>'+m[0]+'</strong><small>'+m[1]+'</small><span class="tags"><span>'+m[2]+'</span><span>'+bn(BK[m[3]].length)+'টি প্রশ্ন</span>'+(s[0]?'<span>সেরা '+bn(s[1])+'%</span>':'')+'</span></span></button>'}).join("")}
+ return head("পরীক্ষা")+'<p class="mute" style="margin:0 0 10px">লাইসেন্সিং পরীক্ষার প্রস্তুতির মডেল টেস্ট। প্রতিটি মডেল টেস্টে ১০০টি প্রশ্ন</p>'+tb+'<div>'+MT.map(function(m,mi){return [m,mi]}).filter(function(x){return shows(x[0],"free")&&(ED.tests||[]).some(function(t){return "A"+t.id===x[0][3]})}).map(function(x,pos){var m=x[0],mi=x[1],s=st(m[3]);return '<button class="mt" style="--c:'+m[4]+'" data-mt="'+mi+'"><span class="n">'+bn(pos+1)+'</span><span><strong>'+m[0]+'</strong><small>'+m[1]+'</small><span class="tags"><span>'+m[2]+'</span><span>'+bn(BK[m[3]].length)+'টি প্রশ্ন</span>'+(s[0]?'<span>সেরা '+bn(s[1])+'%</span>':'')+'</span></span></button>'}).join("")+'</div>'}
 function pLead(){
  var o=[["all","সব পরীক্ষা"]].concat(MT.map(function(m){return [m[3],m[0]]}),[["sub","বিষয়ভিত্তিক"],["wr","ভুলের খাতা"],["my","আমার প্রশ্ন"]]);
  var a=S.hist.filter(function(h){return lf==="all"||h.k===lf}).sort(function(x,y){return pct(y)-pct(x)||y.tot-x.tot}).slice(0,10);
@@ -734,7 +734,7 @@ var FOLDERS=[
  {k:"math",n:"গণিত",i:"➗",s:[10]},
  {k:"gk",n:"সাধারণ জ্ঞান",i:"🌍",s:[11]},
  {k:"sci",n:"বিজ্ঞান (সাধারণ, পদার্থ, রসায়ন, জীব)",i:"🧬",s:[12,13,14,15]},
- {k:"nursing",n:"নার্সিং বিষয়",i:"🩺",s:[0,1,2,3,4,5,6,7]}
+ {k:"nursing",n:"নার্সিং টেকনিক্যাল",i:"🩺",s:[0,1,2,3,4,5,6,7]}
 ];
 var FOLDER="";
 function folderList(key){
@@ -1018,7 +1018,7 @@ $("lw").addEventListener("input",function(){var p=this.value;$("pwh").textConten
 $("lw").dispatchEvent(new Event("input"));
 var PF=[["name","পুরো নাম","text"],["email","ইমেইল","email"],["mobile","নাম্বার","tel"],["gender","জেন্ডার",["পুরুষ","নারী","অন্যান্য"]],["target","কিসের জন্য পরীক্ষা দেবেন",["নার্সিং ভর্তি পরীক্ষা","নার্সিং লাইসেন্স","চাকরির প্রস্তুতি","একাডেমিক পরীক্ষা"]]];
 function pfFill(){if(!S.phone)return;var k=S.phone.indexOf("@")>-1?"email":"mobile";if(!S[k])S[k]=S.phone}
-function pfPct(){return Math.round(PF.filter(function(f){return String(S[f[0]]||"").trim()}).length/PF.length*100)}
+function pfPct(){return Math.round(PF.map(function(f){return f[0]}).concat("nick").filter(function(k){return String(S[k]||"").trim()}).length/(PF.length+1)*100)}
 function profileForm(){
  pfFill();
  sheet('<h2 style="margin-top:0">অ্যাকাউন্ট সম্পূর্ণ করুন ('+bn(pfPct())+'%)</h2>'+PF.map(function(f){var v=esc(String(S[f[0]]||""));
@@ -1783,6 +1783,77 @@ function idNo(){return S.idFor===S.phone&&S.idNo?S.idNo:""}
   var k=b.dataset.a.slice(4),x=A.filter(function(y){return y[0]===k})[0];
   bulkSheet();$("ov").querySelector("h2").textContent=x[1];$("bdest").value="test";$("tpl").value=k;$("tname").value=x[1].slice(x[1].indexOf(" ")+1);
  });
+})();
+</script>
+<script>
+/* সাম্প্রতিক সাধারণ জ্ঞান: বাংলাদেশ ও আন্তর্জাতিক */
+(function(){
+var N=["বাংলাদেশ","আন্তর্জাতিক"];
+MENU[5]=N.map(function(n){return {n:n}});
+N.forEach(function(n,i){var k="5."+i;if(!PL.some(function(x){return x[0]===k}))PL.push([k,"সাম্প্রতিক: "+n])});
+function hide(id){var e=$(id);if(!e)return;e.style.display="none";var l=e.previousElementSibling;if(l&&l.tagName==="LABEL")l.style.display="none"}
+function pick(){var i=$("tpl").value==="5.1"?1:0;$("bg").value=i?"11":"";
+ $("tname").value="সাম্প্রতিক: "+N[i]+" · "+new Date().toLocaleDateString("bn-BD")}
+document.addEventListener("click",function(e){var b=e.target.closest('button[data-a="sec-5"]');if(!b||!isAdm())return;
+ $("bsub").value="11";$("bsub").dispatchEvent(new Event("change",{bubbles:true}));
+ var t=$("tpl");t.innerHTML=N.map(function(n,i){return '<option value="5.'+i+'">'+n+'</option>'}).join("");t.value="5.0";
+ if(t.previousElementSibling)t.previousElementSibling.textContent="কোথায় যাবে";
+ ["bdest","tname","tsize","tn","bsub","bg"].forEach(hide);
+ var num=$("box").querySelector('input[type="number"]');if(num){num.style.display="none";if(num.previousElementSibling)num.previousElementSibling.style.display="none"}
+ t.onchange=pick;pick()});
+})();
+</script>
+<style>.fslide{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}.fslide>.mt{flex:0 0 86%;scroll-snap-align:start;margin:0}</style>
+<script>
+/* ফ্রি পরীক্ষা: সহজ ফর্ম */
+(function(){
+function hide(id){var e=$(id);if(!e)return;e.style.display="none";var l=e.previousElementSibling;if(l&&l.tagName==="LABEL")l.style.display="none"}
+document.addEventListener("click",function(e){var b=e.target.closest('button[data-a="sec-free"]');if(!b||!isAdm())return;
+ ["bdest","bsub","bg"].forEach(hide);$("tname").value="";$("box").insertAdjacentHTML("beforeend",'<i id="freeflag" hidden></i>')});
+window.addEventListener("click",function(e){if(!e.target.closest('button[data-a="badd"]')||!$("freeflag"))return;
+ var n=(ED.tests||[]).length;setTimeout(function(){(ED.tests||[]).slice(n).forEach(function(t){delete t.sub;delete t.g;delete t.bt});keep()},0)},true);
+})();
+</script>
+<style>.tk{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:14px;padding:10px 12px;background:#0f6360;color:#fff;font:inherit;text-align:left;min-height:46px}.tk b{background:#fff;color:#0f6360;border-radius:8px;padding:1px 8px;font-size:13px;white-space:nowrap}.tk span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;animation:tkin .4s}@keyframes tkin{from{opacity:0;transform:translateY(8px)}}</style>
+<script>
+/* হোমের নিউজ টিকার */
+(function(){var n=0;
+function items(){var a=[];MT.forEach(function(m,i){if((ED.tests||[]).some(function(t){return "A"+t.id===m[3]}))a.unshift(["ফ্রি",m[0]+" — পরীক্ষা দিন",'data-mt="'+i+'"',(ED.place||{})[m[3]]||m.pl])});
+ a=a.filter(function(x){return !x[3]||x[3].indexOf("free")>-1}).slice(0,5);
+ JOBS.slice(-5).reverse().forEach(function(j){a.push(["চাকরি",esc(j.t||"")+(j.o?" — "+esc(j.o):""),'data-tk="jobs"'])});
+ a.push(["ভর্তি","নার্সিং ভর্তি প্রস্তুতি ২০২৬-২৭",'data-tk="adm"']);return a}
+function bar(){var a=items(),x=a[n%a.length];return '<button class="tk" id="tk" '+x[2]+'><b>'+x[0]+'</b><span>'+x[1]+'</span>›</button>'}
+var ph=pHome;pHome=function(){return ph().replace(/<div class="feat">[\s\S]*?<\/button><\/div><\/div>/,function(){return bar()})};
+setInterval(function(){var e=$("tk");if(e&&!document.hidden){n++;e.outerHTML=bar()}},3500);
+document.addEventListener("click",function(e){var b=e.target.closest("[data-tk]");if(!b)return;if(b.dataset.tk==="jobs")page="jobs";else{cp="0";page="cat"}render();window.scrollTo(0,0)});
+if(S.in)render();})();
+</script>
+<script>
+/* একসাথে অনেক প্রশ্ন: কোথায় → বিষয় → টপিক */
+(function(){
+MENU[0][1].k.push(Object.assign({},MENU[0][0].k[3]));MENU[2].push({n:"নার্সিং টেকনিক্যাল"});
+var D=[["বাংলা","0.0.0",8],["ইংরেজি","0.0.1",9],["সাধারণ জ্ঞান","0.0.3",11],["সাধারণ বিজ্ঞান","0.0.4",12],["গণিত","0.0.2",10],["মানবিক গুণাবলী","0.0.5",16],["পূর্ণাঙ্গ মডেল টেস্ট","0.0",""]],
+ B=[["বাংলা","0.1.0",8],["ইংরেজি","0.1.1",9],["সাধারণ জ্ঞান","0.1.7",11],["গণিত","0.1.2",10],["গুণগত মডেল টেস্ট","0.1",""],["পদার্থ বিজ্ঞান","0.1.3",13],["রসায়ন বিজ্ঞান","0.1.4",14],["জীব বিজ্ঞান","0.1.5",15],["মানবিক গুণাবলী","0.1.6",16]],
+ J=[["বাংলা","2.1",8],["ইংরেজি (সাধারণ)","2.1",9],["সাধারণ জ্ঞান","2.1",11],["নার্সিং টেকনিক্যাল","2.1",2],["পূর্ণাঙ্গ মডেল টেস্ট","2.1",""]],list=[];
+function opt(a){return a.map(function(x,i){return '<option value="'+i+'">'+x+'</option>'}).join("")}
+function hide(id){var e=$(id);if(!e)return;e.style.display="none";var l=e.previousElementSibling;if(l&&l.tagName==="LABEL")l.style.display="none"}
+function second(){var w=+$("bw").value;$("bkl").textContent="বিষয়";$("bk").innerHTML=opt(w===2?["মডেল টেস্ট","নার্সিং টেকনিক্যাল"]:["ডিপ্লোমা নার্সিং ও মিডওয়াইফারি","বিএসসি ইন নার্সিং"]);third()}
+function third(){var w=+$("bw").value,k=+$("bk").value;
+ list=w===0?(k?B:D):w===1?[["মডেল টেস্ট",k?"1.1.1":"1.0.1",""]]:(k?[["নার্সিং টেকনিক্যাল","2.3",2]]:J);
+ $("bp").innerHTML=opt(list.map(function(x){return x[0]}));apply()}
+function apply(){var x=list[+$("bp").value],t=$("tpl");if(!Array.prototype.some.call(t.options,function(o){return o.value===x[1]}))t.add(new Option(x[0],x[1]));t.value=x[1];$("bsub").value=String(x[2]);$("bg").value=""}
+document.addEventListener("click",function(e){var b=e.target.closest('button[data-a="bulk"]');if(!b||!isAdm())return;
+ ["bdest","tpl","bsub","bg"].forEach(hide);$("bdest").value="test";
+ $("bdest").insertAdjacentHTML("afterend",'<label for="bw">কোথায় যাবে</label><select class="in" id="bw">'+opt(["নার্সিং ভর্তি প্রস্তুতি","নার্সিং লাইসেন্স","চাকরির প্রস্তুতি"])+'</select><label id="bkl" for="bk"></label><select class="in" id="bk"></select><label for="bp">টপিক</label><select class="in" id="bp"></select>');
+ var n=$("tname");n.previousElementSibling.textContent="টপিকের নাম (ঐচ্ছিক)";n.placeholder="যেমন: কারক ও বিভক্তি";n.value="";
+ $("bw").onchange=second;$("bk").onchange=third;$("bp").onchange=apply;second()});
+var pc2=pCat;pCat=function(){var h=pc2();if(cp!=="2.1")return h;
+ var t=MT.slice(0,TESTS.length).map(function(m,i){var p=(ED.place||{})[m[3]]||m.pl;return /^A/.test(m[3])&&p&&p.indexOf("2.1")>-1?'<button class="mt" style="--c:'+m[4]+'" data-mt="'+i+'"><span class="n">📝</span><span><strong>'+m[0]+'</strong><small>'+bn(BK[m[3]].length)+'টি প্রশ্ন</small></span></button>':""}).join("");
+ return t?h.replace(/<div class="card"><p class="mute" style="margin:0">মডেল টেস্ট আপাতত বন্ধ[\s\S]*?<\/p><\/div>/,function(){return t}):h};
+window.addEventListener("click",function(e){if(!e.target.closest('button[data-a="badd"]')||!$("bw"))return;
+ var x=list[+$("bp").value],n=$("tname"),own=n.value.trim(),c=(ED.tests||[]).length;
+ n.value=own?(x[0]+": "+own):x[0];
+ setTimeout(function(){(ED.tests||[]).slice(c).forEach(function(t){if(t.sub===""){delete t.sub;delete t.g}});keep()},0)},true);
 })();
 </script>
 </body>
